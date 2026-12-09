@@ -7,7 +7,7 @@ create table if not exists public.athlete_recruiting_profiles (
  package_name text not null default 'LS1 Recruiting Package', external_sharing_enabled boolean not null default false,
  coach_person_id uuid references public.people(id) on delete set null, reviewed_at timestamptz,
  created_at timestamptz not null default now(), updated_at timestamptz not null default now(),
- unique(tenant_id,athlete_id), check(external_sharing_enabled=false)
+ unique(tenant_id,athlete_id)
 );
 create table if not exists public.athlete_recruiting_package_sections (
  id uuid primary key default gen_random_uuid(), tenant_id uuid not null references public.tenants(id) on delete cascade,
