@@ -1,1 +1,170 @@
-import { NextRequest,NextResponse } from 'next/server';\nimport { getLinkedAthletes } from '@/lib/server/athleteAccess';\nconst URL=process.env.NEXT_PUBLIC_SUPABASE_URL??'https://xedfstgwotzxnztpembv.supabase.co';const KEY=process.env.SUPABASE_SERVICE_ROLE_KEY;\nexport const dynamic='force-dynamic';export const revalidate=0;\nfunction band(age:number){return age<=8?'5-8':age<=11?'9-11':age<=14?'12-14':age<=17?'15-17':'18+';}\nexport async function GET(request:NextRequest){try{if(!KEY)throw new Error('Supabase server credentials are not configured.');const links=await getLinkedAthletes(request);if(!links.length)return NextResponse.json({error:'No active athlete relationship is linked to this account. Ask your organization administrator to complete account linking.'},{status:403});const requested=request.nextUrl.searchParams.get('athleteId');const link=requested?links.find(x=>x.athlete_id===requested):links.length===1?links[0]:null;if(!link)return NextResponse.json({error:'Choose an athlete linked to your account.'},{status:400});\nconst ar=await fetch(URL+'/rest/v1/athletes?id=eq.'+encodeURIComponent(link.athlete_id)+'&select=id,athlete_number,person_id',{headers:{apikey:KEY,Authorization:'Bearer '+KEY},cache:'no-store'});if(!ar.ok)throw new Error('Canonical athlete record could not be loaded.');const a=(await ar.json())[0];if(!a)throw new Error('Linked athlete record no longer exists.');\nconst pr=await fetch(URL+'/rest/v1/people?id=eq.'+encodeURIComponent(a.person_id)+'&select=birth_date,preferred_name,first_name,last_name,tenant_id',{headers:{apikey:KEY,Authorization:'Bearer '+KEY},cache:'no-store'});if(!pr.ok)throw new Error('Athlete date of birth could not be verified.');const person=(await pr.json())[0];const birth=person?.birth_date;if(person?.tenant_id!==link.tenant_id)throw new Error('Athlete account link tenant does not match the canonical athlete record.');if(!birth)throw new Error('Athlete date of birth must be verified before selecting an age experience.');\nconst dob=new Date(birth),now=new Date();let age=now.getFullYear()-dob.getFullYear();if(now.getMonth()<dob.getMonth()||(now.getMonth()===dob.getMonth()&&now.getDate()<dob.getDate()))age--;if(age<0)throw new Error('Athlete date of birth is invalid.');\nconst r=await fetch(URL+'/rest/v1/rpc/get_athlete_hub',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({p_age_band:band(age),p_athlete_number:a.athlete_number}),cache:'no-store'});const body=await r.text();if(!r.ok)throw new Error('Athlete Hub data returned '+r.status+': '+body.slice(0,300));const payload=JSON.parse(body);delete payload.reconciliation;delete payload.availableBands;if(payload.athlete){payload.athlete={...payload.athlete,name:[person.preferred_name||person.first_name,person.last_name].filter(Boolean).join(' '),age,ageBand:band(age),athleteNumber:a.athlete_number,identityMode:'canonical-linked-athlete'};}return NextResponse.json({...payload,access:{relationship:link.relationship_type,permissions:{canSubmitGoals:link.can_submit_goals,canManageGoals:link.can_manage_goals,canSubmitReflections:link.can_submit_reflections,canUpdateChallenges:link.can_update_challenges}},generatedAt:new Date().toISOString()},{headers:{'Cache-Control':'no-store, max-age=0, must-revalidate'}});\n}catch(e){return NextResponse.json({error:e instanceof Error?e.message:'Athlete data unavailable'},{status:401,headers:{'Cache-Control':'no-store, max-age=0, must-revalidate'}});}}
+import { NextRequest, NextResponse } from 'next/server';
+import { getLinkedAthletes } from '@/lib/server/athleteAccess';
+
+const SUPABASE_URL =
+  process.env.NEXT_PUBLIC_SUPABASE_URL ?? 'https://xedfstgwotzxnztpembv.supabase.co';
+const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
+function ageBand(age: number) {
+  if (age <= 8) return '5-8';
+  if (age <= 11) return '9-11';
+  if (age <= 14) return '12-14';
+  if (age <= 17) return '15-17';
+  return '18+';
+}
+
+async function serviceGet(path: string) {
+  if (!SERVICE_KEY) throw new Error('Supabase server credentials are not configured.');
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+    headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` },
+    cache: 'no-store',
+  });
+  const body = await response.text();
+  if (!response.ok) throw new Error(`Supabase read returned ${response.status}: ${body.slice(0, 300)}`);
+  return body ? JSON.parse(body) : [];
+}
+
+export async function GET(request: NextRequest) {
+  try {
+    if (!SERVICE_KEY) throw new Error('Supabase server credentials are not configured.');
+
+    const links = await getLinkedAthletes(request);
+    if (!links.length) {
+      return NextResponse.json(
+        { error: 'No active athlete relationship is linked to this account. Ask your organization administrator to complete account linking.' },
+        { status: 403 },
+      );
+    }
+
+    const requestedId = request.nextUrl.searchParams.get('athleteId');
+    const link = requestedId
+      ? links.find((item) => item.athlete_id === requestedId)
+      : links.length === 1
+        ? links[0]
+        : null;
+    if (!link) {
+      return NextResponse.json({ error: 'Choose an athlete linked to your account.' }, { status: 400 });
+    }
+
+    const athleteRows = await serviceGet(
+      `athletes?id=eq.${encodeURIComponent(link.athlete_id)}&select=id,athlete_number,person_id`,
+    );
+    const athlete = athleteRows[0];
+    if (!athlete) throw new Error('Linked athlete record no longer exists.');
+
+    const people = await serviceGet(
+      `people?id=eq.${encodeURIComponent(athlete.person_id)}&select=birth_date,preferred_name,first_name,last_name,tenant_id`,
+    );
+    const person = people[0];
+    if (person?.tenant_id !== link.tenant_id) {
+      throw new Error('Athlete account link tenant does not match the canonical athlete record.');
+    }
+    if (!person?.birth_date) {
+      throw new Error('Athlete date of birth must be verified before selecting an age experience.');
+    }
+
+    const birthDate = new Date(`${person.birth_date}T00:00:00`);
+    if (Number.isNaN(birthDate.getTime()) || birthDate > new Date()) {
+      throw new Error('Athlete date of birth is invalid.');
+    }
+    const today = new Date();
+    let age = today.getFullYear() - birthDate.getFullYear();
+    if (
+      today.getMonth() < birthDate.getMonth() ||
+      (today.getMonth() === birthDate.getMonth() && today.getDate() < birthDate.getDate())
+    ) age -= 1;
+    const band = ageBand(age);
+
+    // The account link is the authority for the athlete ID. The projection is
+    // currently keyed by athlete number and age band, so reject missing IDs and
+    // verify the returned identity before exposing any projected information.
+    const projectionRows = await serviceGet(
+      `rpc/get_athlete_hub?select=*&p_age_band=${encodeURIComponent(band)}&p_athlete_number=${encodeURIComponent(athlete.athlete_number)}`,
+    );
+    const payload = Array.isArray(projectionRows) ? projectionRows[0] : projectionRows;
+    if (!payload || payload.athlete?.athleteNumber !== athlete.athlete_number) {
+      throw new Error('Athlete projection did not resolve to the linked athlete record.');
+    }
+
+    delete payload.reconciliation;
+    delete payload.availableBands;
+    if (payload.athlete) {
+      payload.athlete = {
+        ...payload.athlete,
+        id: athlete.id,
+        name: [person.preferred_name || person.first_name, person.last_name].filter(Boolean).join(' '),
+        age,
+        ageBand: band,
+        athleteNumber: athlete.athlete_number,
+        identityMode: 'canonical-linked-athlete',
+      };
+    }
+
+    // Recruiting is optional until age 15. Keep the athlete workspace usable
+    // when the recruiting migration has not yet been applied in an environment.
+    let recruitingProfile: Record<string, unknown> | null = null;
+    let recruitingSections: Record<string, unknown>[] = [];
+    if (age >= 15) {
+      try {
+        const profiles = await serviceGet(
+          `athlete_recruiting_profiles?athlete_id=eq.${encodeURIComponent(athlete.id)}&tenant_id=eq.${encodeURIComponent(link.tenant_id)}&select=id,status,package_name,external_sharing_enabled`,
+        );
+        const profile = profiles[0];
+        if (profile) {
+          recruitingProfile = {
+            id: profile.id,
+            status: profile.status,
+            packageName: profile.package_name,
+            externalSharingEnabled: profile.external_sharing_enabled,
+            guardianConsentStatus: 'pending',
+          };
+          recruitingSections = await serviceGet(
+            `athlete_recruiting_package_sections?profile_id=eq.${encodeURIComponent(profile.id)}&select=id,section_key,title,status,required,evidence_refs&order=sort_order.asc`,
+          ).then((rows: Record<string, unknown>[]) =>
+            rows.map((row) => ({
+              id: row.id,
+              sectionKey: row.section_key,
+              title: row.title,
+              status: row.status,
+              required: row.required,
+              evidenceCount: Array.isArray(row.evidence_refs) ? row.evidence_refs.length : 0,
+            })),
+          );
+        }
+      } catch {
+        // Do not turn an optional, not-yet-migrated recruiting workspace into
+        // an outage for the core athlete record.
+      }
+    }
+
+    return NextResponse.json(
+      {
+        ...payload,
+        recruiting: {
+          ...(payload.recruiting || {}),
+          profile: recruitingProfile,
+          sections: recruitingSections,
+        },
+        access: {
+          relationship: link.relationship_type,
+          permissions: {
+            canSubmitGoals: link.can_submit_goals,
+            canManageGoals: link.can_manage_goals,
+            canSubmitReflections: link.can_submit_reflections,
+            canUpdateChallenges: link.can_update_challenges,
+          },
+        },
+        generatedAt: new Date().toISOString(),
+      },
+      { headers: { 'Cache-Control': 'no-store, max-age=0, must-revalidate' } },
+    );
+  } catch (error) {
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : 'Athlete data unavailable' },
+      { status: 401, headers: { 'Cache-Control': 'no-store, max-age=0, must-revalidate' } },
+    );
+  }
+}
