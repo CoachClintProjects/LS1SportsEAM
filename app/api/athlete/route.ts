@@ -79,8 +79,8 @@ export async function GET(request: NextRequest) {
     const band = ageBand(age);
 
     // The account link is the authority for the athlete ID. The projection is
-    // currently keyed by athlete number and age band, so reject missing IDs and
-    // verify the returned identity before exposing any projected information.
+    // currently keyed by athlete number and age band. Verify its canonical UUID
+    // against the authenticated account link before exposing projected data.
     const projectionResponse = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_athlete_hub`, {
       method: 'POST',
       headers: {
@@ -97,8 +97,8 @@ export async function GET(request: NextRequest) {
       throw new Error(`Athlete Hub projection returned ${projectionResponse.status}: ${projectionBody.slice(0, 300)}`);
     }
     const payload = projectionBody ? JSON.parse(projectionBody) : null;
-    if (!payload?.athlete) {
-      throw new Error('The linked athlete is not present in the current Athlete Hub projection.');
+    if (!payload?.athlete || payload.athlete.id !== athlete.id) {
+      throw new Error('The Athlete Hub projection did not resolve to the athlete linked to this account. Check for duplicate athlete numbers or age-band data.');
     }
 
     delete payload.reconciliation;
