@@ -148,14 +148,30 @@ export async function GET(request: NextRequest) {
           recruitingSections = await serviceGet(
             `athlete_recruiting_package_sections?profile_id=eq.${encodeURIComponent(profile.id)}&select=id,section_key,title,status,required,evidence_refs&order=sort_order.asc`,
           ).then((rows: Record<string, unknown>[]) =>
-            rows.map((row) => ({
-              id: row.id,
-              sectionKey: row.section_key,
-              title: row.title,
-              status: row.status,
-              required: row.required,
-              evidenceCount: Array.isArray(row.evidence_refs) ? row.evidence_refs.length : 0,
-            })),
+            rows.map((row) => {
+              const storedCount = Array.isArray(row.evidence_refs) ? row.evidence_refs.length : 0;
+              const evidenceBySection: Record<string, number> = {
+                athlete_profile: 1,
+                performance: Array.isArray(payload.results) ? payload.results.length : 0,
+                development:
+                  activeGoals.length +
+                  goalHistory.length +
+                  (Array.isArray(payload.development) ? payload.development.length : 0),
+                training:
+                  Number(payload.metrics?.trainingSessions || 0) +
+                  Number(payload.metrics?.attendanceRecords || 0),
+              };
+              const evidenceCount = Math.max(storedCount, evidenceBySection[String(row.section_key)] || 0);
+              const currentStatus = String(row.status || 'not_started');
+              return {
+                id: row.id,
+                sectionKey: row.section_key,
+                title: row.title,
+                status: currentStatus === 'not_started' && evidenceCount > 0 ? 'in_progress' : currentStatus,
+                required: row.required,
+                evidenceCount,
+              };
+            }),
           );
         }
       } catch {
