@@ -4,7 +4,7 @@ create table if not exists public.athlete_goal_history (
   id uuid primary key default gen_random_uuid(),
   tenant_id uuid not null references public.tenants(id) on delete cascade,
   athlete_id uuid not null references public.athletes(id) on delete cascade,
-  goal_id uuid not null references public.development_goals(id) on delete cascade,
+  goal_id uuid not null,
   goal_snapshot jsonb not null,
   archived_at timestamptz not null default now(),
   unique (goal_id)
@@ -14,7 +14,7 @@ create table if not exists public.athlete_goal_followup_prompts (
   id uuid primary key default gen_random_uuid(),
   tenant_id uuid not null references public.tenants(id) on delete cascade,
   athlete_id uuid not null references public.athletes(id) on delete cascade,
-  source_goal_id uuid not null references public.development_goals(id) on delete cascade,
+  source_goal_id uuid not null,
   status text not null default 'pending' check (status in ('pending','completed','dismissed')),
   prompt text not null default 'You reached a goal. Choose what you want to work toward next.',
   created_at timestamptz not null default now(),
