@@ -155,7 +155,6 @@ export async function GET(request: NextRequest) {
                 performance: Array.isArray(payload.results) ? payload.results.length : 0,
                 development:
                   activeGoals.length +
-                  goalHistory.length +
                   (Array.isArray(payload.development) ? payload.development.length : 0),
                 training:
                   Number(payload.metrics?.trainingSessions || 0) +
