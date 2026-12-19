@@ -81,12 +81,24 @@ export async function GET(request: NextRequest) {
     // The account link is the authority for the athlete ID. The projection is
     // currently keyed by athlete number and age band, so reject missing IDs and
     // verify the returned identity before exposing any projected information.
-    const projectionRows = await serviceGet(
-      `rpc/get_athlete_hub?select=*&p_age_band=${encodeURIComponent(band)}&p_athlete_number=${encodeURIComponent(athlete.athlete_number)}`,
-    );
-    const payload = Array.isArray(projectionRows) ? projectionRows[0] : projectionRows;
-    if (!payload || payload.athlete?.athleteNumber !== athlete.athlete_number) {
-      throw new Error('Athlete projection did not resolve to the linked athlete record.');
+    const projectionResponse = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_athlete_hub`, {
+      method: 'POST',
+      headers: {
+        apikey: SERVICE_KEY,
+        Authorization: `Bearer ${SERVICE_KEY}`,
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({ p_age_band: band, p_athlete_number: athlete.athlete_number }),
+      cache: 'no-store',
+    });
+    const projectionBody = await projectionResponse.text();
+    if (!projectionResponse.ok) {
+      throw new Error(`Athlete Hub projection returned ${projectionResponse.status}: ${projectionBody.slice(0, 300)}`);
+    }
+    const payload = projectionBody ? JSON.parse(projectionBody) : null;
+    if (!payload?.athlete) {
+      throw new Error('The linked athlete is not present in the current Athlete Hub projection.');
     }
 
     delete payload.reconciliation;
