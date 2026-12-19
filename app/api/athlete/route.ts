@@ -152,6 +152,22 @@ export async function GET(request: NextRequest) {
       }
     }
 
+    let goalHistory: Record<string, unknown>[] = [];
+    let goalFollowups: Record<string, unknown>[] = [];
+    try {
+      [goalHistory, goalFollowups] = await Promise.all([
+        serviceGet(
+          `athlete_goal_history?athlete_id=eq.${encodeURIComponent(athlete.id)}&select=id,goal_id,goal_snapshot,archived_at&order=archived_at.desc`,
+        ),
+        serviceGet(
+          `athlete_goal_followup_prompts?athlete_id=eq.${encodeURIComponent(athlete.id)}&status=eq.pending&select=id,source_goal_id,status,prompt,created_at&order=created_at.desc`,
+        ),
+      ]);
+    } catch {
+      // Goal history is enabled by the goal lifecycle migration. Existing active
+      // goals remain available if the migration has not yet been applied.
+    }
+
     return NextResponse.json(
       {
         ...payload,
@@ -160,6 +176,8 @@ export async function GET(request: NextRequest) {
           profile: recruitingProfile,
           sections: recruitingSections,
         },
+        goalHistory,
+        goalFollowups,
         access: {
           relationship: link.relationship_type,
           permissions: {
