@@ -123,6 +123,15 @@ export async function POST(request: NextRequest) {
         method: 'POST',
         body: JSON.stringify(row),
       });
+      // A newly created goal resolves the pending next-step prompt from the
+      // previously completed goal without deleting its historical snapshot.
+      await rest(
+        `athlete_goal_followup_prompts?athlete_id=eq.${encodeURIComponent(athleteId)}&status=eq.pending`,
+        {
+          method: 'PATCH',
+          body: JSON.stringify({ status: 'converted', resolved_at: new Date().toISOString() }),
+        },
+      );
       await audit(ctx.tenantId, athleteId, 'athlete.goal.created', {
         goalId: saved?.[0]?.id,
         title: row.title,
