@@ -96,8 +96,11 @@ export async function POST(request: NextRequest) {
               : null;
     if (!permission) throw new Error('Unsupported athlete action.');
 
-    await authorizeAthleteAccess(request, athleteId, permission);
+    const accountLink = await authorizeAthleteAccess(request, athleteId, permission);
     const ctx = await context(athleteId);
+    if (!ctx.tenantId || accountLink.tenant_id !== ctx.tenantId) {
+      throw new Error('Athlete account link does not match the athlete organization record.');
+    }
 
     if (action === 'create_goal') {
       const rawTarget = body.targetValue;
@@ -177,6 +180,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (action === 'create_reflection') {
+      if (!ctx.tenantId) throw new Error('Athlete organization context is required.');
       const row = {
         athlete_id: athleteId,
         reflection_type: String(body.reflectionType || 'general'),
@@ -204,12 +208,21 @@ export async function POST(request: NextRequest) {
       if (!Number.isFinite(progressValue) || progressValue < 0) {
         throw new Error('Challenge progress must be a non-negative number.');
       }
+      const challengeRows = await rest(
+        `athlete_challenges?id=eq.${encodeURIComponent(String(body.challengeId))}&tenant_id=eq.${encodeURIComponent(ctx.tenantId)}&active=eq.true&select=id,target_definition&limit=1`,
+        { method: 'GET' },
+      );
+      const challenge = challengeRows?.[0];
+      if (!challenge) throw new Error('Challenge is not active in this athlete organization.');
+      const target = Number(challenge.target_definition?.target);
+      const completed = Number.isFinite(target) && target > 0 && progressValue >= target;
       const row = {
         tenant_id: ctx.tenantId,
         athlete_id: athleteId,
         challenge_id: String(body.challengeId),
         progress_value: progressValue,
-        status: String(body.status || 'active'),
+        status: completed ? 'completed' : 'active',
+        completed_at: completed ? new Date().toISOString() : null,
       };
       const saved = await rest('athlete_challenge_progress?on_conflict=athlete_id,challenge_id', {
         method: 'POST',
