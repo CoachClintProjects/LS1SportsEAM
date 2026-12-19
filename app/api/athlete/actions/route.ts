@@ -141,7 +141,7 @@ export async function POST(request: NextRequest) {
         throw new Error('Goal target must be a valid number.');
       }
       const status = String(body.status || 'open');
-      if (!['open', 'in_progress', 'completed', 'cancelled', 'archived'].includes(status)) {
+      if (!['open', 'in_progress', 'completed'].includes(status)) {
         throw new Error('Unsupported goal status.');
       }
       const patch = {
