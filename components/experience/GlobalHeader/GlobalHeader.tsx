@@ -16,11 +16,6 @@ import { usePathname, useRouter } from 'next/navigation';
 import { HubType, hubs, useHub } from '@/components/hubs/HubContext';
 import { authenticatedFetch } from '@/lib/client/authenticatedFetch';
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-);
-
 type SearchResult = { id: string; type: string; title: string; subtitle: string; href: string };
 
 function getHubRoute(hubId: HubType): string {
@@ -116,7 +111,12 @@ export function GlobalHeader() {
     setExiting(true);
     try {
       await fetch('/api/superuser-auth/session', { method: 'DELETE' }).catch(() => null);
-      await supabase.auth.signOut({ scope: 'local' });
+      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+      const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+      if (supabaseUrl && supabaseAnonKey) {
+        const supabase = createClient(supabaseUrl, supabaseAnonKey);
+        await supabase.auth.signOut({ scope: 'local' });
+      }
     } catch (error) {
       console.error('[GlobalHeader] sign out failed', error);
     } finally {
