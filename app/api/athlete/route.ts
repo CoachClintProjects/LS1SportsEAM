@@ -198,6 +198,15 @@ export async function GET(request: NextRequest) {
       achievedAt: goal.achieved_at,
     }));
 
+    let reflections: Record<string, unknown>[] = [];
+    try {
+      reflections = await serviceGet(
+        `athlete_reflections?athlete_id=eq.${encodeURIComponent(athlete.id)}&select=id,reflection_type,title,body,occurred_on,created_at&order=occurred_on.desc,created_at.desc&limit=30`,
+      );
+    } catch {
+      // Reflection history is optional in older database environments.
+    }
+
     let goalHistory: Record<string, unknown>[] = [];
     let goalFollowups: Record<string, unknown>[] = [];
     try {
@@ -224,6 +233,7 @@ export async function GET(request: NextRequest) {
         },
         goalHistory,
         goalFollowups,
+        reflections,
         access: {
           relationship: link.relationship_type,
           permissions: {
