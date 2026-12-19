@@ -126,12 +126,24 @@ export async function GET(request: NextRequest) {
         );
         const profile = profiles[0];
         if (profile) {
+          let guardianConsentStatus = 'not_required';
+          if (age < 18) {
+            guardianConsentStatus = 'pending';
+            try {
+              const authorizations = await serviceGet(
+                `athlete_recruiting_share_authorizations?athlete_id=eq.${encodeURIComponent(athlete.id)}&authorization_type=eq.guardian&select=status&order=created_at.desc&limit=1`,
+              );
+              if (authorizations[0]?.status) guardianConsentStatus = authorizations[0].status;
+            } catch {
+              // A missing consent record means no authorization has been granted.
+            }
+          }
           recruitingProfile = {
             id: profile.id,
             status: profile.status,
             packageName: profile.package_name,
             externalSharingEnabled: profile.external_sharing_enabled,
-            guardianConsentStatus: 'pending',
+            guardianConsentStatus,
           };
           recruitingSections = await serviceGet(
             `athlete_recruiting_package_sections?profile_id=eq.${encodeURIComponent(profile.id)}&select=id,section_key,title,status,required,evidence_refs&order=sort_order.asc`,
