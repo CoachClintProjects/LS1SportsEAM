@@ -219,11 +219,14 @@ export async function POST(request: NextRequest) {
       if (age < 15) throw new Error('Recruiting packages become available at age 15.');
       if (!ctx.tenantId) throw new Error('Athlete organization context is required.');
 
-      const profiles = await rest(
-        'athlete_recruiting_profiles?on_conflict=tenant_id,athlete_id',
-        {
+      const existingProfiles = await rest(
+        `athlete_recruiting_profiles?tenant_id=eq.${encodeURIComponent(ctx.tenantId)}&athlete_id=eq.${encodeURIComponent(athleteId)}&select=*`,
+        { method: 'GET' },
+      );
+      let profile = existingProfiles?.[0];
+      if (!profile) {
+        const createdProfiles = await rest('athlete_recruiting_profiles', {
           method: 'POST',
-          headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
           body: JSON.stringify({
             tenant_id: ctx.tenantId,
             athlete_id: athleteId,
@@ -231,9 +234,9 @@ export async function POST(request: NextRequest) {
             package_name: 'LS1 Recruiting Package',
             external_sharing_enabled: false,
           }),
-        },
-      );
-      const profile = profiles?.[0];
+        });
+        profile = createdProfiles?.[0];
+      }
       if (!profile?.id) throw new Error('Recruiting package could not be initialized.');
 
       const definitions = [
