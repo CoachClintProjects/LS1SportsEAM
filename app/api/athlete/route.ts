@@ -164,6 +164,25 @@ export async function GET(request: NextRequest) {
       }
     }
 
+    // Fetch full canonical goal fields; the legacy hub projection intentionally
+    // exposes only a compact summary and predates numeric targets.
+    const activeGoals = await serviceGet(
+      `development_goals?athlete_id=eq.${encodeURIComponent(athlete.id)}&select=id,goal_type,title,description,target_value,target_unit,due_on,status,created_at,achieved_at&order=due_on.asc.nullslast,created_at.desc`,
+    );
+    payload.goals = activeGoals.map((goal: Record<string, unknown>) => ({
+      id: goal.id,
+      type: goal.goal_type,
+      goalType: goal.goal_type,
+      title: goal.title,
+      description: goal.description,
+      targetValue: goal.target_value,
+      targetUnit: goal.target_unit,
+      dueOn: goal.due_on,
+      status: goal.status,
+      createdAt: goal.created_at,
+      achievedAt: goal.achieved_at,
+    }));
+
     let goalHistory: Record<string, unknown>[] = [];
     let goalFollowups: Record<string, unknown>[] = [];
     try {
