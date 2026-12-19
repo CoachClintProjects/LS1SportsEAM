@@ -2,10 +2,14 @@
 
 import { createClient } from '@supabase/supabase-js';
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-);
+function getSupabaseClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) return null;
+  return createClient(url, key, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
+}
 
 export type NavigationItem = {
   id: string;
@@ -115,6 +119,8 @@ export async function getNavigation(
   switcherValue = '',
 ): Promise<NavigationSection[]> {
   if (!hubId) return [];
+  const supabase = getSupabaseClient();
+  if (!supabase) return [];
 
   try {
     const { data, error } = await supabase
