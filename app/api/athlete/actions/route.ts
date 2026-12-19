@@ -154,6 +154,7 @@ export async function POST(request: NextRequest) {
         throw new Error('Unsupported goal status.');
       }
       const patch = {
+        goal_type: String(body.goalType || 'development'),
         title: String(body.title || '').trim(),
         description: body.description ? String(body.description) : null,
         target_value: targetValue,
