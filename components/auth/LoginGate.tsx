@@ -5,11 +5,6 @@ import { createClient } from '@supabase/supabase-js';
 import { ArrowLeft, CalendarDays, LogIn } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-);
-
 function safeNext(value: string | null) {
   if (!value || !value.startsWith('/') || value.startsWith('//')) return '/admin';
   return value;
@@ -33,6 +28,14 @@ export function LoginGate() {
     const form = new FormData(event.currentTarget);
     const email = String(form.get('email') || '').trim();
     const password = String(form.get('password') || '');
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    if (!supabaseUrl || !supabaseAnonKey) {
+      setError('Sign-in is temporarily unavailable because authentication is not configured.');
+      setBusy(false);
+      return;
+    }
+    const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
     const { data, error: signInError } = await supabase.auth.signInWithPassword({ email, password });
     if (signInError || !data.session?.access_token) {
