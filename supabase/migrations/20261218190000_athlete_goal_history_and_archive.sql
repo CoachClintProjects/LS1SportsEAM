@@ -32,6 +32,30 @@ create policy athlete_goal_history_tenant_access
   using (app.is_superuser() or tenant_id in (select app.current_tenant_ids()))
   with check (app.is_superuser() or tenant_id in (select app.current_tenant_ids()));
 
+create table if not exists public.athlete_goal_followup_prompts (
+  id uuid primary key default gen_random_uuid(),
+  tenant_id uuid not null references public.tenants(id) on delete cascade,
+  athlete_id uuid not null references public.athletes(id) on delete cascade,
+  source_goal_id uuid not null references public.development_goals(id) on delete cascade,
+  prompt text not null default 'You reached this goal. Choose the next step in your development.',
+  status text not null default 'pending' check (status in ('pending','dismissed','converted')),
+  created_at timestamptz not null default now(),
+  resolved_at timestamptz,
+  unique (source_goal_id)
+);
+
+create index if not exists idx_athlete_goal_followups_tenant_athlete
+  on public.athlete_goal_followup_prompts(tenant_id, athlete_id, status, created_at desc);
+
+alter table public.athlete_goal_followup_prompts enable row level security;
+
+drop policy if exists athlete_goal_followups_tenant_access on public.athlete_goal_followup_prompts;
+create policy athlete_goal_followups_tenant_access
+  on public.athlete_goal_followup_prompts
+  for all to authenticated
+  using (app.is_superuser() or tenant_id in (select app.current_tenant_ids()))
+  with check (app.is_superuser() or tenant_id in (select app.current_tenant_ids()));
+
 create or replace function public.archive_completed_athlete_goal()
 returns trigger
 language plpgsql
@@ -85,6 +109,16 @@ begin
         completion_status = excluded.completion_status,
         completed_at = excluded.completed_at,
         archived_at = excluded.archived_at;
+
+  insert into public.athlete_goal_followup_prompts (
+    tenant_id, athlete_id, source_goal_id, prompt
+  ) values (
+    v_tenant_id,
+    new.athlete_id,
+    new.id,
+    'You reached "' || coalesce(new.title, 'your goal') || '". Choose the next step in your development.'
+  )
+  on conflict (source_goal_id) do nothing;
 
   return new;
 end;
