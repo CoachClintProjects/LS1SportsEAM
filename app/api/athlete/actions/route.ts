@@ -129,7 +129,7 @@ export async function POST(request: NextRequest) {
         `athlete_goal_followup_prompts?athlete_id=eq.${encodeURIComponent(athleteId)}&status=eq.pending`,
         {
           method: 'PATCH',
-          body: JSON.stringify({ status: 'converted', resolved_at: new Date().toISOString() }),
+          body: JSON.stringify({ status: 'completed', completed_at: new Date().toISOString() }),
         },
       );
       await audit(ctx.tenantId, athleteId, 'athlete.goal.created', {
