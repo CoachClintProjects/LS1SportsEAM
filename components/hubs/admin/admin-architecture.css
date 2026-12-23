@@ -1,8 +1,8 @@
-.org-admin-architecture { background: #080909; color: #f3f4f6; color-scheme: dark; }
+.org-admin-architecture { background: var(--hpac-page); color: var(--hpac-text); color-scheme: dark; }
 .org-admin-architecture > header,
 .org-admin-architecture > section { max-width: 1440px; margin-left: auto; margin-right: auto; }
 .org-record-workspace { color-scheme: dark; }
-.org-record-workspace > header { background: #242529; color: #f3f4f6; }
+.org-record-workspace > header { background: var(--hpac-surface); color: var(--hpac-text); }
 .org-record-workspace > div > section { min-width: 0; }
 .org-record-workspace button:focus-visible,
-.org-admin-architecture button:focus-visible { outline: 2px solid #fa4616; outline-offset: 2px; }
+.org-admin-architecture button:focus-visible { outline: 2px solid var(--hpac-focus); outline-offset: 2px; }
