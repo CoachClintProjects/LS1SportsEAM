@@ -14,8 +14,18 @@
 
 :root {
   color-scheme: dark;
-  background: #050807;
-  color: #f8faf9;
+  --hpac-page: #071521;
+  --hpac-surface: #0d2433;
+  --hpac-raised: #123448;
+  --hpac-border: #294653;
+  --hpac-text: #f4f8f7;
+  --hpac-muted: #a9bdc5;
+  --hpac-aqua: #28b6a6;
+  --hpac-green: #78b84a;
+  --hpac-gold: #f2c94c;
+  --hpac-focus: #28b6a6;
+  background: var(--hpac-page);
+  color: var(--hpac-text);
 }
 
 /* =====================================================
@@ -28,8 +38,8 @@ body {
   min-height: 100%;
   margin: 0;
   padding: 0;
-  background: #050807;
-  color: #f8faf9;
+  background: var(--hpac-page);
+  color: var(--hpac-text);
 }
 
 /* =====================================================
@@ -50,7 +60,8 @@ body {
   min-height: 100vh;
   overflow-x: hidden;
   font-family:
-    Inter,
+    var(--font-lexend),
+    "Lexend Deca",
     ui-sans-serif,
     system-ui,
     -apple-system,
@@ -88,7 +99,7 @@ a {
    ===================================================== */
 
 ::selection {
-  background: #fa4616;
+  background: var(--hpac-aqua);
   color: #ffffff;
 }
 /* Right-side record panels retain the workspace underneath. */
