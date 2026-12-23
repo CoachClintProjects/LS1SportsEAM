@@ -167,12 +167,13 @@ export function AdminWorkspace() {
       const loadDefaultView = async () => {
         try {
           const client = getSupabaseClient();
-          const { data } = await client
+          const { data: rawDefaultData } = await client
             .from('hub_navigation')
             .select('nav_id')
             .eq('hub_id', 'admin')
             .eq('label', 'Command Center')
-            .single<{ nav_id: string }>();
+            .single();
+          const data = rawDefaultData as unknown as { nav_id: string } | null;
           if (data) {
             setActiveView(data.nav_id);
           } else {
@@ -195,24 +196,26 @@ export function AdminWorkspace() {
       try {
         // Query the database for the navigation item that matches this view
         const client = getSupabaseClient();
-        const { data, error } = await client
+        const { data: rawData, error } = await client
           .from('hub_navigation')
           .select('component, label')
           .eq('hub_id', 'admin')
           .eq('nav_id', activeView)
           .single();
+        const data = rawData as unknown as { component: string | null; label: string | null } | null;
 
         if (error) {
           console.error('Error loading component from database:', error);
           // Try to find by path
           const path = `/admin?view=${activeView}`;
-          const { data: pathData } = await client
+          const { data: rawPathData } = await client
             .from('hub_navigation')
             .select('component, label')
             .eq('hub_id', 'admin')
             .eq('path', path)
             .single();
-          
+          const pathData = rawPathData as unknown as { component: string | null; label: string | null } | null;
+
           if (pathData && pathData.component) {
             const Component = componentRegistry[pathData.component];
             if (Component) {
