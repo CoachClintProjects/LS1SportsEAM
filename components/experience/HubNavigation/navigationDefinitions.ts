@@ -128,6 +128,21 @@ export async function getNavigation(
   switcherValue = '',
 ): Promise<NavigationSection[]> {
   if (!hubId) return [];
+
+  // Athlete navigation is product structure, not tenant data. Build it locally
+  // so an RLS response, empty navigation table, or network issue cannot remove
+  // the athlete's menu or leave links pointing at unimplemented routes.
+  if (hubId === 'athlete') {
+    const labels = ATHLETE_NAV_BY_AGE[switcherValue] || ATHLETE_NAV_BY_AGE['5-8'];
+    const items: NavigationItem[] = labels.map((label, index) => ({
+      id: `athlete-${ATHLETE_VIEW_BY_LABEL[label]}`,
+      label,
+      href: label === 'Overview' ? '/athlete' : `/athlete?view=${ATHLETE_VIEW_BY_LABEL[label]}`,
+      sort_order: index + 1,
+    }));
+    return [{ id: 'athlete-workspace', label: 'MY SPORTS', items }];
+  }
+
   const supabase = getSupabaseClient();
   if (!supabase) return [];
 
