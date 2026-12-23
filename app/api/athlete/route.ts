@@ -115,6 +115,12 @@ export async function GET(request: NextRequest) {
       };
     }
 
+    // Fetch full canonical goal fields; the legacy hub projection intentionally
+    // exposes only a compact summary and predates numeric targets.
+    const activeGoals = await serviceGet(
+      `development_goals?athlete_id=eq.${encodeURIComponent(athlete.id)}&select=id,goal_type,title,description,target_value,target_unit,due_on,status,created_at,achieved_at&order=due_on.asc.nullslast,created_at.desc`,
+    );
+
     // Recruiting is optional until age 15. Keep the athlete workspace usable
     // when the recruiting migration has not yet been applied in an environment.
     let recruitingProfile: Record<string, unknown> | null = null;
@@ -179,11 +185,6 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    // Fetch full canonical goal fields; the legacy hub projection intentionally
-    // exposes only a compact summary and predates numeric targets.
-    const activeGoals = await serviceGet(
-      `development_goals?athlete_id=eq.${encodeURIComponent(athlete.id)}&select=id,goal_type,title,description,target_value,target_unit,due_on,status,created_at,achieved_at&order=due_on.asc.nullslast,created_at.desc`,
-    );
     payload.goals = activeGoals.map((goal: Record<string, unknown>) => ({
       id: goal.id,
       type: goal.goal_type,
