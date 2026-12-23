@@ -222,7 +222,7 @@ export function AdminWorkspace() {
               setActiveComponent(() => Component);
               setComponentName(pathData.component);
             } else {
-              setActiveComponent(() => () => <FallbackComponent componentName={pathData.component} />);
+              setActiveComponent(() => () => <FallbackComponent componentName={pathData.component ?? undefined} />);
               setComponentName(pathData.component);
             }
           } else {
@@ -236,7 +236,7 @@ export function AdminWorkspace() {
             setActiveComponent(() => Component);
             setComponentName(data.component);
           } else {
-            setActiveComponent(() => () => <FallbackComponent componentName={data.component} />);
+            setActiveComponent(() => () => <FallbackComponent componentName={data.component ?? undefined} />);
             setComponentName(data.component);
           }
         } else {
