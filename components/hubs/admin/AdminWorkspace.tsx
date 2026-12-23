@@ -172,7 +172,7 @@ export function AdminWorkspace() {
             .select('nav_id')
             .eq('hub_id', 'admin')
             .eq('label', 'Command Center')
-            .single();
+            .single<{ nav_id: string }>();
           if (data) {
             setActiveView(data.nav_id);
           } else {
