@@ -166,7 +166,7 @@ export function AdminWorkspace() {
       // Default view if none specified - look up Command Center nav_id
       const loadDefaultView = async () => {
         try {
-          const client = getSupabaseClient();
+          const client: any = getSupabaseClient();
           const { data: rawDefaultData } = await client
             .from('hub_navigation')
             .select('nav_id')
@@ -195,7 +195,7 @@ export function AdminWorkspace() {
       setLoading(true);
       try {
         // Query the database for the navigation item that matches this view
-        const client = getSupabaseClient();
+        const client: any = getSupabaseClient();
         const { data: rawData, error } = await client
           .from('hub_navigation')
           .select('component, label')
