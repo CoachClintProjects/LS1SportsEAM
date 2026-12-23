@@ -41,7 +41,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="h-screen w-screen overflow-hidden bg-[#050807]">
+      <body className="h-screen w-screen overflow-hidden bg-[var(--hpac-page)]">
         {/* =================================================
             SECTION: HUB CONTEXT
             ================================================= */}
