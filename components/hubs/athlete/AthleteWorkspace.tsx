@@ -5,6 +5,7 @@ import{Activity,AlertTriangle,Award,CalendarDays,CheckCircle2,ChevronRight,FileT
 import { authenticatedFetch } from '@/lib/client/authenticatedFetch';
 import { athleteStageForAge } from './StageContext';
 import { RecruitingCenter } from './Recruiting';
+import { useSearchParams } from 'next/navigation';
 
 type Row=Record<string,any>;
 type Payload={athlete:Row|null;availableBands:Row[];sports:Row[];teams:Row[];results:Row[];goals:Row[];development:Row[];schedule:Row[];badges:Row[];challenges:Row[];recruiting:{cycles?:Row[];outreachCount?:number;profile?:Row|null;sections?:Row[]};goalHistory?:Row[];goalFollowups?:Row[];documents:Row[];metrics:Record<string,number>;reconciliation:Record<string,number>;generatedAt:string;source:string;projection:string;error?:string};
@@ -35,6 +36,8 @@ function RecruitingSectionDetails({sectionKey,athlete,results,goals,development,
 }
 
 export default function AthleteWorkspace(){
+ const searchParams = useSearchParams();
+ const requestedView = searchParams.get('view') || '';
  const fallbackStage=STAGES['5-8'];
  const[data,setData]=useState<Payload|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[drawer,setDrawer]=useState<Row|null>(null),[saving,setSaving]=useState(false);
  const load=useCallback(async()=>{setLoading(true);try{const r=await authenticatedFetch('/api/athlete',{cache:'no-store'});const j=await r.json();if(!r.ok||j.error)throw new Error(j.error||'Athlete data unavailable');setData(j);setError('')}catch(e){setError(e instanceof Error?e.message:'Athlete data unavailable')}finally{setLoading(false)}},[]);
@@ -46,6 +49,35 @@ export default function AthleteWorkspace(){
  async function startRecruiting(){if(!athlete?.id)return;setSaving(true);try{const r=await authenticatedFetch('/api/athlete/actions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'create_recruiting_profile',athleteId:athlete.id})});const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error||'Unable to create recruiting package');await load()}catch(e){setError(e instanceof Error?e.message:'Unable to create recruiting package')}finally{setSaving(false)}}
  async function advanceChallenge(ch:Row){if(!athlete?.id)return;setSaving(true);try{const progress=Number(ch.progress||0)+1;const r=await authenticatedFetch('/api/athlete/actions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'update_challenge',athleteId:athlete.id,challengeId:ch.id,progressValue:progress,status:'active'})});const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error||'Unable to save mission progress');setDrawer(null);await load()}catch(e){setError(e instanceof Error?e.message:'Unable to save mission')}finally{setSaving(false)}}
  const open=(kind:string,payload:Row={})=>setDrawer({kind,...payload});
+
+ useEffect(() => {
+  if (!requestedView || !data) {
+   if (!requestedView) setDrawer(null);
+   return;
+  }
+  const views: Record<string, Row> = {
+   passport: { kind: 'passport', athlete, sports: data.sports || [], teams: data.teams || [], results, goals, development: data.development || [], documents: data.documents || [] },
+   performance: { kind: 'performance', items: results, metrics },
+   training: { kind: 'training', metrics, items: data.development || [] },
+   calendar: { kind: 'calendar', items: schedule },
+   competition: { kind: 'competition', items: schedule },
+   development: { kind: 'development', items: data.development || [] },
+   goals: { kind: 'goals', items: [...goals, ...(data.goalHistory || []).map((entry: Row) => ({ id: entry.id, title: entry.goal_snapshot?.title || 'Completed goal', status: 'completed', archived_at: entry.archived_at }))] },
+   journey: { kind: 'journey', items: [...(data.goalHistory || []), ...challenges, ...badges] },
+   logbook: { kind: 'logbook', items: (data as any).reflections || [] },
+   documents: { kind: 'documents', items: data.documents || [] },
+   media: { kind: 'media', items: (data.documents || []).filter((item: Row) => String(item.classification || '').toLowerCase().includes('media')) },
+   recruiting: { kind: 'recruiting', ...data.recruiting },
+   skills: { kind: 'skills', items: data.development || [] },
+   achievements: { kind: 'achievements', items: badges },
+   missions: { kind: 'missions', items: challenges },
+   team: { kind: 'team', items: data.teams || [] },
+   health: { kind: 'health', items: [] },
+  };
+  const next = views[requestedView];
+  if (next) setDrawer(next);
+ }, [requestedView, data, athlete, results, goals, metrics, schedule, challenges, badges]);
+
  if(!data&&loading)return <main className="p-8 text-neutral-500">Loading Athlete World…</main>;
  if(!data)return <main className="p-8 text-red-300">{error||'Athlete data unavailable'}</main>;
  const young=ageBand==='5-8',developing=ageBand==='9-11',growth=ageBand==='12-14',performance=ageBand==='15-17'||ageBand==='18+';
