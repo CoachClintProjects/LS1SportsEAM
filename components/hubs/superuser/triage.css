@@ -1,7 +1,7 @@
 .ls1-triage {
-  background: #0a0c10 !important;
-  color: #fff !important;
-  border: 1px solid #30363d;
+  background: var(--hpac-page) !important;
+  color: var(--hpac-text) !important;
+  border: 1px solid var(--hpac-border);
   border-radius: 8px;
   padding: 20px;
   margin: 24px 0;
@@ -12,38 +12,38 @@
 .ls1-triage h2 {
   font-size: 20px;
   font-weight: 700;
-  color: #fff !important;
+  color: var(--hpac-text) !important;
 }
 .ls1-triage h3 {
   font-size: 15px;
   font-weight: 700;
   margin: 16px 0 12px;
-  color: #fff !important;
+  color: var(--hpac-text) !important;
 }
 .ls1-triage p {
   margin: 8px 0;
-  color: #c9d1d9 !important;
+  color: var(--hpac-muted) !important;
 }
 .ls1-triage small,
 .ls1-triage dt {
-  color: #9faeba !important;
+  color: var(--hpac-muted) !important;
 }
 .ls1-triage button {
-  background: #161b22 !important;
-  color: #fff !important;
-  border: 1px solid #30363d;
+  background: var(--hpac-surface) !important;
+  color: var(--hpac-text) !important;
+  border: 1px solid var(--hpac-border);
   border-radius: 5px;
   padding: 8px 12px;
   cursor: pointer;
 }
 .ls1-triage button:hover {
-  border-color: #7e9bb5;
+  border-color: var(--hpac-aqua);
 }
 .ls1-triage button:focus-visible,
 .ls1-triage input:focus-visible,
 .ls1-triage select:focus-visible,
 .ls1-triage textarea:focus-visible {
-  outline: 2px solid #58a6ff;
+  outline: 2px solid var(--hpac-focus);
   outline-offset: 2px;
 }
 .ls1-triage button:disabled {
@@ -51,9 +51,9 @@
   cursor: not-allowed;
 }
 .ls1-triage .triage-primary {
-  background: #b84a0b !important;
-  border-color: #e16c26;
-  color: #fff !important;
+  background: var(--hpac-green) !important;
+  border-color: var(--hpac-gold);
+  color: var(--hpac-text) !important;
   font-weight: 700;
 }
 .triage-toolbar,
@@ -79,9 +79,9 @@
 .ls1-triage input:not([type="checkbox"]),
 .ls1-triage select,
 .ls1-triage textarea {
-  background: #161b22 !important;
-  color: #fff !important;
-  border: 1px solid #30363d;
+  background: var(--hpac-surface) !important;
+  color: var(--hpac-text) !important;
+  border: 1px solid var(--hpac-border);
   border-radius: 5px;
   padding: 9px;
   max-width: 100%;
@@ -92,13 +92,13 @@
   width: 100%;
 }
 .ls1-triage input[type="checkbox"] {
-  accent-color: #e16c26;
+  accent-color: var(--hpac-gold);
   width: 18px;
   height: 18px;
   flex-shrink: 0;
 }
 .triage-table {
-  border: 1px solid #30363d;
+  border: 1px solid var(--hpac-border);
   border-radius: 6px;
   margin-bottom: 16px;
 }
@@ -106,7 +106,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  border-bottom: 1px solid #30363d;
+  border-bottom: 1px solid var(--hpac-border);
   padding: 10px;
 }
 .triage-row:last-child {
@@ -127,19 +127,19 @@
   font-weight: 700;
 }
 .ls1-triage .triage-critical {
-  color: #ff8c86 !important;
+  color: var(--hpac-gold) !important;
 }
 .ls1-triage .triage-attention {
-  color: #f2cc60 !important;
+  color: var(--hpac-gold) !important;
 }
 .ls1-triage .triage-good {
-  color: #7ee787 !important;
+  color: var(--hpac-green) !important;
 }
 .ls1-triage .triage-error {
-  background: #381317 !important;
-  border: 1px solid #f85149;
+  background: var(--hpac-surface) !important;
+  border: 1px solid var(--hpac-gold);
   padding: 12px;
-  color: #ffb8b3 !important;
+  color: var(--hpac-text) !important;
 }
 .triage-empty {
   padding: 20px;
@@ -160,18 +160,18 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   font-size: 12px;
-  background: #161b22;
+  background: var(--hpac-surface);
   padding: 12px;
   border-radius: 5px;
 }
 .triage-activity {
-  border-top: 1px solid #30363d;
+  border-top: 1px solid var(--hpac-border);
   padding-top: 10px;
   margin-top: 10px;
 }
 .triage-activity time {
   font-size: 11px;
-  color: #9faeba;
+  color: var(--hpac-muted);
 }
 .ls1-triage.triage-drawer {
   margin: 0;
