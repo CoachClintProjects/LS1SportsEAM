@@ -2,10 +2,14 @@
 
 import { createClient } from '@supabase/supabase-js';
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-);
+function getSupabaseClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) return null;
+  return createClient(url, key, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
+}
 
 export type NavigationItem = {
   id: string;
@@ -48,11 +52,20 @@ type DbNavRow = {
 };
 
 const ATHLETE_NAV_BY_AGE: Record<string, string[]> = {
-  '5-8': ['Overview'],
-  '9-11': ['Overview', 'Goals', 'Achievements'],
-  '12-14': ['Overview', 'Development', 'Goals', 'Achievements'],
-  '15-17': ['Overview', 'Performance', 'Development', 'Goals', 'Documents', 'Recruiting'],
-  '18+': ['Overview', 'Passport', 'Performance', 'Development', 'Documents', 'Recruiting'],
+  '5-8': ['Overview', 'Missions', 'Achievements', 'Team'],
+  '9-11': ['Overview', 'Development', 'Goals', 'Achievements', 'Team', 'Competition'],
+  '12-14': ['Overview', 'Performance', 'Training', 'Calendar', 'Competition', 'Development', 'Goals', 'Journey', 'Achievements', 'Logbook', 'Skills', 'Team'],
+  '15-17': ['Overview', 'Passport', 'Performance', 'Training', 'Calendar', 'Competition', 'Development', 'Goals', 'Journey', 'Logbook', 'Documents', 'Media', 'Recruiting', 'Skills', 'Achievements', 'Health'],
+  '18+': ['Overview', 'Passport', 'Performance', 'Training', 'Calendar', 'Competition', 'Development', 'Goals', 'Journey', 'Logbook', 'Documents', 'Media', 'Recruiting', 'Skills', 'Achievements', 'Health'],
+};
+
+const ATHLETE_VIEW_BY_LABEL: Record<string, string> = {
+  Overview: 'overview', Passport: 'passport', Performance: 'performance',
+  Training: 'training', Calendar: 'calendar', Competition: 'competition',
+  Development: 'development', Goals: 'goals', Journey: 'journey',
+  Logbook: 'logbook', Documents: 'documents', Media: 'media',
+  Recruiting: 'recruiting', Skills: 'skills', Achievements: 'achievements',
+  Health: 'health', Missions: 'missions', Team: 'team',
 };
 
 function buildSections(rows: DbNavRow[], hubId: string): NavigationSection[] {
@@ -116,6 +129,23 @@ export async function getNavigation(
 ): Promise<NavigationSection[]> {
   if (!hubId) return [];
 
+  // Athlete navigation is product structure, not tenant data. Build it locally
+  // so an RLS response, empty navigation table, or network issue cannot remove
+  // the athlete's menu or leave links pointing at unimplemented routes.
+  if (hubId === 'athlete') {
+    const labels = ATHLETE_NAV_BY_AGE[switcherValue] || ATHLETE_NAV_BY_AGE['5-8'];
+    const items: NavigationItem[] = labels.map((label, index) => ({
+      id: `athlete-${ATHLETE_VIEW_BY_LABEL[label]}`,
+      label,
+      href: label === 'Overview' ? '/athlete' : `/athlete?view=${ATHLETE_VIEW_BY_LABEL[label]}`,
+      sort_order: index + 1,
+    }));
+    return [{ id: 'athlete-workspace', label: 'MY SPORTS', items }];
+  }
+
+  const supabase = getSupabaseClient();
+  if (!supabase) return [];
+
   try {
     const { data, error } = await supabase
       .from('hub_navigation')
@@ -162,7 +192,15 @@ export async function getNavigation(
       const allowedLabels = new Set(
         ATHLETE_NAV_BY_AGE[switcherValue] || ATHLETE_NAV_BY_AGE['5-8'],
       );
-      rows = rows.filter((row) => allowedLabels.has(row.label));
+      rows = rows
+        .filter((row) => allowedLabels.has(row.label) && ATHLETE_VIEW_BY_LABEL[row.label])
+        .map((row) => ({
+          ...row,
+          path: row.label === 'Overview'
+            ? '/athlete'
+            : `/athlete?view=${ATHLETE_VIEW_BY_LABEL[row.label]}`,
+          parent_id: null,
+        }));
     }
 
     return buildSections(rows, hubId);

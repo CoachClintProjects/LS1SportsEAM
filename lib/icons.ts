@@ -4,9 +4,10 @@
 
 import React from 'react';
 import * as LucideIcons from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 
 // Fallback hardcoded map (only used if database fetch fails)
-const fallbackIconMap: Record<string, React.ComponentType<any>> = {
+const fallbackIconMap: Record<string, LucideIcon> = {
   'layout-dashboard': LucideIcons.LayoutDashboard,
   'building2': LucideIcons.Building2,
   'users': LucideIcons.Users,
@@ -108,7 +109,7 @@ export function renderIconSync(iconName: string | null | undefined, className: s
   return React.createElement(Icon, { className });
 }
 
-export function getIconSync(iconName: string | null | undefined): React.ComponentType<any> | null {
+export function getIconSync(iconName: string | null | undefined): LucideIcon | null {
   if (!iconName) return null;
   return fallbackIconMap[iconName] || null;
 }

@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+
 import { Suspense } from 'react';
 import { AdminWorkspace } from '@/components/hubs/admin/AdminWorkspace';
 
