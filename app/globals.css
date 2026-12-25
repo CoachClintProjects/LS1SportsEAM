@@ -38,3 +38,189 @@ a { color: inherit; text-decoration: none; }
 [class*="border-neutral-800"], [class*="border-neutral-700"] { border-color: var(--hpac-border); }
 [class*="bg-[#090b0b]"], [class*="bg-[#0d1010]"], [class*="bg-[#080909]"] { background-color: var(--hpac-surface); }
 [class*="bg-[#050807]"] { background-color: var(--hpac-page); }
+
+
+/* =========================================================
+   HPAC MEETSUITE VISUAL SYSTEM — LS1 ATHLETE WORKSPACE
+   Source: Kondo collaboration handover, section 6.
+   Visual-only overrides: preserve existing layout/workflows.
+   ========================================================= */
+:root {
+  color-scheme: light;
+  --hpac-page: #EEF3F0;
+  --hpac-surface: #FFFFFF;
+  --hpac-raised: #F3F6F3;
+  --hpac-border: #D4E1D8;
+  --hpac-input-border: #BFD0C4;
+  --hpac-text: #193B2E;
+  --hpac-muted: #52695D;
+  --hpac-header: #103C2E;
+  --hpac-primary: #15563F;
+  --hpac-gold: #E9CB42;
+  --hpac-gold-label: #F9DF6E;
+  --hpac-connected: #DFF1E5;
+  --hpac-active: #E6F3E9;
+  --hpac-active-border: #A7D0B3;
+  --hpac-pending: #FFF3D8;
+  --hpac-pending-border: #D6A650;
+  --hpac-scratched: #FCE2DF;
+  --hpac-scratched-border: #A73131;
+  --hpac-danger: #A73535;
+  --hpac-notice: #FFF2C8;
+  background: var(--hpac-page);
+  color: var(--hpac-text);
+}
+html, body {
+  background: var(--hpac-page) !important;
+  color: var(--hpac-text) !important;
+}
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  font-size: 15px;
+}
+
+/* Keep the existing shell geometry; change only its visual skin. */
+body > div, main {
+  background-color: var(--hpac-page);
+}
+header {
+  background: var(--hpac-header) !important;
+  border-bottom: 5px solid var(--hpac-gold) !important;
+  color: #FFFFFF !important;
+}
+header [class*="text-[#FA4616]"],
+header [class*="text-[#fa4616]"] {
+  color: var(--hpac-gold-label) !important;
+}
+header [class*="text-neutral-500"],
+header [class*="text-neutral-600"],
+header [class*="text-neutral-400"] {
+  color: #D4E3DA !important;
+}
+header [class*="bg-[#121414]"],
+header [class*="bg-[#0b0d0d]"] {
+  background: #FFFFFF !important;
+  color: var(--hpac-text) !important;
+  border-color: var(--hpac-input-border) !important;
+}
+header input { color: var(--hpac-text) !important; }
+header input::placeholder { color: var(--hpac-muted) !important; }
+header button:hover { background: rgba(255,255,255,.10) !important; }
+
+/* Shell and sidebar surfaces. */
+main,
+main > div,
+[class*="bg-[#050807]"],
+[class*="bg-[#070A09]"],
+[class*="bg-[#070a09]"] {
+  background-color: var(--hpac-page) !important;
+}
+[class*="bg-[#080909]"],
+[class*="bg-[#090b0b]"],
+[class*="bg-[#090B0B]"],
+[class*="bg-[#0d1010]"],
+[class*="bg-[#0D1010]"],
+[class*="bg-[#0b0d0d]"],
+[class*="bg-[#0B0D0D]"] {
+  background-color: #FFFFFF !important;
+}
+[class*="bg-[#121414]"],
+[class*="bg-black"] {
+  background-color: #F3F6F3 !important;
+}
+[class*="border-neutral-800"],
+[class*="border-neutral-700"],
+[class*="border-neutral-600"],
+[class*="border-[#294653]"] {
+  border-color: var(--hpac-border) !important;
+}
+[class*="text-white"],
+[class*="text-neutral-100"],
+[class*="text-neutral-200"],
+[class*="text-neutral-300"] {
+  color: var(--hpac-text) !important;
+}
+[class*="text-neutral-400"],
+[class*="text-neutral-500"],
+[class*="text-neutral-600"] {
+  color: var(--hpac-muted) !important;
+}
+
+/* Replace the old orange accent with MeetSuite green/gold. */
+[class*="text-[#FA4616]"],
+[class*="text-[#fa4616]"] {
+  color: var(--hpac-primary) !important;
+}
+[class*="bg-[#FA4616]"],
+[class*="bg-[#fa4616]"] {
+  background-color: var(--hpac-primary) !important;
+}
+[class*="border-[#FA4616]"],
+[class*="border-[#fa4616]"] {
+  border-color: var(--hpac-primary) !important;
+}
+[class*="bg-[#FA4616]"] *,
+[class*="bg-[#fa4616]"] * {
+  color: #FFFFFF !important;
+}
+
+/* Controls follow the MeetSuite operational portal treatment. */
+main button,
+main input,
+main select,
+main textarea {
+  font-family: inherit;
+}
+main input,
+main select,
+main textarea {
+  background-color: #FFFFFF !important;
+  color: var(--hpac-text) !important;
+  border-color: var(--hpac-input-border) !important;
+  border-radius: 8px;
+}
+main input::placeholder,
+main textarea::placeholder {
+  color: var(--hpac-muted) !important;
+}
+main button {
+  border-radius: 8px;
+}
+main button[class*="border-neutral"],
+main button[class*="border-[#"] {
+  border-color: var(--hpac-border) !important;
+}
+main button[class*="hover:bg-neutral"]:hover,
+main button[class*="hover:bg-[#"] :hover {
+  background-color: var(--hpac-raised) !important;
+}
+main button[class*="bg-[#FA4616]"],
+main button[class*="bg-[#15563F]"] {
+  background-color: var(--hpac-primary) !important;
+  color: #FFFFFF !important;
+  font-weight: 650;
+  padding: 9px 12px;
+}
+
+/* Athlete cards retain their existing arrangement and sizing. */
+main [class*="rounded-2xl"][class*="border"],
+main [class*="rounded-xl"][class*="border"] {
+  border-color: var(--hpac-border);
+}
+main [class*="border-dashed"] {
+  border-color: var(--hpac-input-border) !important;
+}
+main [class*="bg-[#FA4616]/"],
+main [class*="bg-[#fa4616]/"] {
+  background-color: #E6F3E9 !important;
+}
+main [class*="text-[9px]"][class*="uppercase"] {
+  letter-spacing: .12em;
+}
+main h1 { color: var(--hpac-text); }
+main h2, main h3, main h4 { color: var(--hpac-text); }
+
+/* Explicit status treatments from the MeetSuite handover. */
+[class*="bg-[#DFF1E5]"] { background-color: #DFF1E5 !important; }
+[class*="bg-[#FFF3D8]"] { background-color: #FFF3D8 !important; }
+[class*="bg-[#FCE2DF]"] { background-color: #FCE2DF !important; }
