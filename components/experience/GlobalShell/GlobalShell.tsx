@@ -2,7 +2,6 @@
 
 import React from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { workspaceFont as workspaceFont } from "@/app/fonts";
 import { AdminRoleBar } from '@/components/hubs/admin/AdminRoleBar';
 
 interface GlobalShellProps {
@@ -14,28 +13,30 @@ interface GlobalShellProps {
 export function GlobalShell({ children, header, navigation }: GlobalShellProps) {
   const pathname = usePathname();
   const params = useSearchParams();
-  const role = params.get("role") || "org_admin";
+  const role = params.get('role') || 'org_admin';
   const isPublicSurface = pathname === '/' || pathname === '/login';
   const isAdmin = pathname.startsWith('/admin');
 
   if (isPublicSurface) {
     return (
-      <div className="h-screen w-screen overflow-y-auto overflow-x-hidden bg-[#070A09]">
+      <div className="min-h-screen w-full overflow-x-hidden bg-[var(--ms-page)] text-[var(--ms-text)]">
         {children}
       </div>
     );
   }
 
   return (
-    <div style={isAdmin ? workspaceFont.style : undefined} className={`flex h-screen w-screen min-w-0 flex-col overflow-hidden antialiased ${isAdmin ? 'ls1-admin-shell bg-[#0A0C10] text-white' : 'bg-[#050807] text-[#f8faf9]'}`}>
-      <div className="w-full shrink-0">{header}</div>
-      {isAdmin && <AdminRoleBar />}
-      <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
-        <div className={`h-full w-[272px] shrink-0 overflow-hidden border-r ${isAdmin ? 'border-[#30363D] bg-[#161B22]' : 'border-neutral-800/80 bg-[#080909]'}`}>
+    <div className="ms-app-shell flex h-screen w-screen min-w-0 flex-col overflow-hidden antialiased">
+      <div className="ms-app-topbar w-full shrink-0">{header}</div>
+      {isAdmin && <div className="ms-app-rolebar shrink-0"><AdminRoleBar /></div>}
+      <div className="ms-app-frame flex min-h-0 min-w-0 flex-1 overflow-hidden">
+        <aside className="ms-app-sidebar h-full w-[260px] shrink-0 overflow-hidden">
           {navigation}
-        </div>
-        <main className={`min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden ${isAdmin ? 'bg-[#0A0C10]' : 'bg-[#050807]'}`}>
-          <div key={isAdmin ? role : pathname} className="min-h-full w-full">{children}</div>
+        </aside>
+        <main className="ms-app-main min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden">
+          <div key={isAdmin ? role : pathname} className="ms-app-main__inner min-h-full w-full">
+            {children}
+          </div>
         </main>
       </div>
     </div>
