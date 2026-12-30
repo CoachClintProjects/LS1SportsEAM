@@ -3,7 +3,6 @@ import {parentNavigation} from '@/lib/parent/policy';
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { workspaceFont as sidebarFont } from "@/app/fonts";
 import SubmitTicket from '@/components/support/SubmitTicket';
 import { AdminFolderNavigation } from '@/components/hubs/admin/AdminFolderNavigation';
 import WorkspaceCatalog from './WorkspaceCatalog';
@@ -219,24 +218,24 @@ export function HubNavigation() {
           : 'Select option';
 
   return (
-    <nav style={sidebarFont.style} className={`${sidebarFont.className} flex h-full w-full flex-col bg-[#161B22] text-white`}>
-      <div className="shrink-0 border-b border-neutral-800/80 px-5 py-5">
-        <div className="text-[9px] font-bold uppercase tracking-[0.24em] text-[#FA4616]">
+    <nav className="flex h-full w-full flex-col bg-white text-[var(--ms-text)]">
+      <div className="shrink-0 border-b border-[#D4E1D8] px-5 py-5">
+        <div className="text-[9px] font-bold uppercase tracking-[0.24em] text-[#15563F]">
           {currentHub.codeLane}
         </div>
         <div className="mt-1.5 truncate text-[15px] font-black text-white">
           {currentHub.name}
         </div>
-        <div className="mt-1.5 line-clamp-3 text-[10px] leading-4 text-neutral-400">
+        <div className="mt-1.5 line-clamp-3 text-[10px] leading-4 text-[#52695D]">
           {currentHub.description}
         </div>
 
         {navigationError&&<div role="alert" className="mt-3 text-xs text-red-300">{navigationError}<button onClick={()=>setRetry(x=>x+1)} className="ml-2 rounded bg-blue-700 px-2 py-1 text-white">Retry</button></div>}
         {showSwitcher && activeHubId !== 'admin' && (
-          <div className="mt-5 rounded-lg border border-neutral-800 bg-[#0d1010] p-3">
-            <div className="mb-2 flex items-center justify-between gap-2 text-[8px] font-black uppercase tracking-[.18em] text-[#FA4616]">
+          <div className="mt-5 rounded-lg border border-[#D4E1D8] bg-[#F3F6F3] p-3">
+            <div className="mb-2 flex items-center justify-between gap-2 text-[8px] font-black uppercase tracking-[.18em] text-[#15563F]">
               <span>{switcherLabel}</span>
-              {refreshing && <span className="text-neutral-700">updating</span>}
+              {refreshing && <span className="text-[#52695D]">updating</span>}
             </div>
             <div className="space-y-1">
               {switcherConfig.options.map((option) => (
@@ -244,8 +243,8 @@ export function HubNavigation() {
                   key={option.id}
                   className={`flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-[10px] ${
                     switcherValue === option.id
-                      ? 'bg-[#FA4616]/10 text-white'
-                      : 'text-neutral-400 hover:text-white'
+                      ? 'bg-[#E6F3E9] text-white'
+                      : 'text-[#52695D] hover:text-white'
                   }`}
                 >
                   <input
@@ -253,7 +252,7 @@ export function HubNavigation() {
                     name={`switcher-${activeHubId}`}
                     checked={switcherValue === option.id}
                     onChange={() => handleSwitch(option.id)}
-                    className="accent-[#FA4616]"
+                    className="accent-[#15563F]"
                   />
                   <span>{option.label}</span>
                 </label>
@@ -266,7 +265,7 @@ export function HubNavigation() {
       <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
         {activeHubId === 'admin' ? <AdminFolderNavigation /> : sections.map((section) => (
           <div key={section.id} className="mb-5">
-            <div className="mb-1.5 px-3 text-[8px] font-bold tracking-[0.2em] text-neutral-700">
+            <div className="mb-1.5 px-3 text-[8px] font-bold tracking-[0.2em] text-[#52695D]">
               {section.label}
             </div>
             <div className="space-y-0.5">
@@ -286,13 +285,13 @@ export function HubNavigation() {
                     }
                     className={`flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-[14px] font-normal leading-5 transition-colors ${
                       activeItem === item.id
-                        ? 'bg-[#FA4616]/10 text-[#FA4616]'
-                        : 'text-neutral-400 hover:bg-neutral-900 hover:text-white'
+                        ? 'bg-[#E6F3E9] text-[#15563F]'
+                        : 'text-[#52695D] hover:bg-[#F3F6F3] hover:text-white'
                     }`}
                   >
                     <span className="min-w-0 flex-1 truncate text-left">{item.label}</span>
                     {activeItem === item.id && (
-                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#FA4616]" />
+                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#E9CB42]" />
                     )}
                   </Link>
                 );
@@ -303,9 +302,9 @@ export function HubNavigation() {
         {activeHubId === 'coach' && <WorkspaceCatalog hub={activeHubId} role={switcherValue||'org_admin'}/>}
       </div>
 
-      <div className="shrink-0 border-t border-neutral-800/80 px-4 py-3"><SubmitTicket/>
+      <div className="shrink-0 border-t border-[#D4E1D8] px-4 py-3"><SubmitTicket/>
         <div className="flex items-center justify-between">
-          <span className="text-[8px] font-semibold uppercase tracking-[0.18em] text-neutral-700">
+          <span className="text-[8px] font-semibold uppercase tracking-[0.18em] text-[#52695D]">
             LS1SPORTS OS
           </span>
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
