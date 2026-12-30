@@ -1,109 +1,89 @@
-/* =====================================================
-   LS1Sports Global Styles
-   ===================================================== */
-
-/* =====================================================
-   TAILWIND
-   ===================================================== */
+/* LS1 Sports — MeetSuite-aligned presentation foundation.
+   Tokens are based on the verified CSS baseline in docs/MEETSUITE_FRONTEND_REBUILD.md.
+   Engine behavior and data ownership remain outside this stylesheet. */
 
 @import "tailwindcss";
 
-/* =====================================================
-   DOCUMENT
-   ===================================================== */
-
 :root {
-  color-scheme: dark;
-  --hpac-page: #071521;
-  --hpac-surface: #0d2433;
-  --hpac-raised: #123448;
-  --hpac-border: #294653;
-  --hpac-text: #f4f8f7;
-  --hpac-muted: #a9bdc5;
-  --hpac-aqua: #28b6a6;
-  --hpac-green: #78b84a;
-  --hpac-gold: #f2c94c;
-  --hpac-focus: #28b6a6;
-  background: var(--hpac-page);
-  color: var(--hpac-text);
+  color-scheme: light;
+  --ms-green-950: #103c2e;
+  --ms-green-900: #163d2d;
+  --ms-green-800: #15563f;
+  --ms-green-700: #1e6a4d;
+  --ms-gold: #e9cb42;
+  --ms-gold-soft: #f9df6e;
+  --ms-page: #eef3f0;
+  --ms-page-alt: #edf3ef;
+  --ms-surface: #ffffff;
+  --ms-surface-muted: #f3f6f3;
+  --ms-border: #d4e1d8;
+  --ms-border-input: #bfd0c4;
+  --ms-text: #193b2e;
+  --ms-text-alt: #163c30;
+  --ms-muted: #52695d;
+  --ms-success-bg: #dff1e5;
+  --ms-active-bg: #e6f3e9;
+  --ms-active-border: #a7d0b3;
+  --ms-pending-bg: #fff3d8;
+  --ms-pending-border: #d6a650;
+  --ms-scratched-bg: #fce2df;
+  --ms-scratched-border: #a73131;
+  --ms-danger: #a73535;
+  --ms-notice-bg: #fff2c8;
+  --ms-radius-section: 12px;
+  --ms-radius-card: 9px;
+  --ms-radius-control: 8px;
+  --ms-shadow-panel: 0 12px 32px rgb(16 60 46 / 10%);
+  background: var(--ms-page);
+  color: var(--ms-text);
 }
 
-/* =====================================================
-   ROOT
-   ===================================================== */
-
-html,
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  width: 100%; min-height: 100%; margin: 0; padding: 0;
+  background: var(--ms-page); color: var(--ms-text);
+}
 body {
-  width: 100%;
-  min-height: 100%;
-  margin: 0;
-  padding: 0;
-  background: var(--hpac-page);
-  color: var(--hpac-text);
+  min-height: 100vh; overflow-x: hidden;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 15px; line-height: 1.5;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
 }
+button, input, textarea, select { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 3px solid var(--ms-gold); outline-offset: 2px; }
+::selection { background: var(--ms-gold); color: var(--ms-green-950); }
 
-/* =====================================================
-   GLOBAL BOX MODEL
-   ===================================================== */
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+.ms-page { min-height: 100%; background: var(--ms-page); color: var(--ms-text); }
+.ms-page__header { background: var(--ms-green-950); color: #fff; border-bottom: 5px solid var(--ms-gold); }
+.ms-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 38px; padding: 9px 12px; border: 1px solid transparent;
+  border-radius: var(--ms-radius-control); font-weight: 650; line-height: 1.2;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
-
-/* =====================================================
-   BODY
-   ===================================================== */
-
-body {
-  min-height: 100vh;
-  overflow-x: hidden;
-  font-family:
-    var(--font-lexend),
-    "Lexend Deca",
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    sans-serif;
+.ms-button--primary { background: var(--ms-green-800); color: #fff; }
+.ms-button--primary:hover { background: var(--ms-green-950); }
+.ms-button--secondary { background: var(--ms-surface-muted); border-color: var(--ms-border); color: var(--ms-green-900); }
+.ms-button--danger { background: var(--ms-danger); color: #fff; }
+.ms-card {
+  border: 1px solid var(--ms-border); border-radius: var(--ms-radius-section);
+  background: var(--ms-surface); color: var(--ms-text); box-shadow: 0 1px 2px rgb(16 60 46 / 5%);
 }
-
-/* =====================================================
-   FORM CONTROLS
-   ===================================================== */
-
-button,
-input,
-textarea,
-select {
-  font: inherit;
+.ms-field {
+  min-height: 40px; border: 1px solid var(--ms-border-input);
+  border-radius: var(--ms-radius-control); background: var(--ms-surface); color: var(--ms-text);
 }
+.ms-status--connected, .ms-status--active { background: var(--ms-success-bg); color: var(--ms-green-900); }
+.ms-status--pending { background: var(--ms-pending-bg); color: #694b12; }
+.ms-status--scratched { background: var(--ms-scratched-bg); color: var(--ms-scratched-border); }
 
-button {
-  cursor: pointer;
+@media (min-width: 768px) { body { font-size: 16px; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important; animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important; transition-duration: .01ms !important;
+  }
 }
-
-/* =====================================================
-   LINKS
-   ===================================================== */
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-/* =====================================================
-   SELECTION
-   ===================================================== */
-
-::selection {
-  background: var(--hpac-aqua);
-  color: #ffffff;
-}
-/* Right-side record panels retain the workspace underneath. */
-.admin-slide-panel { animation: admin-panel-enter 180ms ease-out; color-scheme: dark; }
-@keyframes admin-panel-enter { from { transform: translateX(48px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .admin-slide-panel { animation: none; } }
-.ls1-admin-shell { color-scheme: dark; }
