@@ -89,3 +89,48 @@ A frontend milestone is not complete because it compiles or looks plausible. Ver
 ## 6. Change control
 
 Work on this isolated rebuild branch. Do not overwrite the current baseline branch, alter production, reset Supabase, change live data, or promote a deployment as part of frontend work without explicit approval. Preserve existing backend behavior unless a documented defect requires a separately reviewed change.
+
+
+## 7. Delivery order — locked
+
+The implementation order is deliberate and must not be rearranged:
+
+### Phase 1 — Athlete Engine (complete end to end)
+Build and finish the athlete-facing product first, including:
+- Master athlete identity and persistent longitudinal record.
+- Athlete / parent account creation, age-appropriate access and guardian relationships.
+- Age-adaptive experience: highly engaging/game-like for ages 5–10, maturing with the athlete.
+- Goal creation, shared athlete/parent goal setting, goal history, achievement/archive and replacement goals.
+- Meet results, event history, splits, personal bests, progress and performance context.
+- Athlete dashboard, notifications, tasks, profile, documents, eligibility and relevant connected records.
+- Recruitment experience and packages for athletes aged 15+.
+- Multi-sport support without hard-coding swimming assumptions into the athlete identity model.
+
+"Complete" means connected to real records and permissions, usable workflows, responsive UI, tested states and signed-in end-to-end verification. Do not move on after a static dashboard or partial shell.
+
+### Phase 2 — Coach Engine (complete end to end)
+Build the coach workflow on top of the completed athlete record:
+- Coach identity, assigned teams/squads and athlete access boundaries.
+- Athlete development views and shared goals.
+- Individualized plans, workouts, sessions, attendance/compliance and feedback.
+- Coach control over training prescription while athlete goals inform development.
+- Performance/result context and evidence-based development insights.
+- Coach tasks, communication and operational workflows.
+- Role and squad boundary enforcement with real tests.
+
+### Phase 3 — Organization Admin and every operational role
+Only after Athlete and Coach are complete, finish Organization Admin and all other roles, including role-specific navigation, task queues, permissions, records, CRUD, approvals, audit and operational workflows. This includes (without limiting the blueprint) Registrar, Team Manager, Competition Manager, Treasurer, Volunteer Coordinator, Communications, Fundraising and Facilities. Reporting and Compliance remain functions, not roles.
+
+### Phase 4 — LS1 Corporate Identity Website
+Build the public-facing LS1 Sports corporate identity and product website last, after the product architecture, actual engine capabilities and visual identity are established. The site must describe what has genuinely been built; no marketing claims for unfinished functionality. It is a distinct public brand/marketing surface, not the signed-in operating application.
+
+## 8. MeetSuite reference supplied for this build
+
+The following live fictional-meet experience is an explicit reference for the competition/results presentation and interaction patterns:
+https://hpacresults.com/realtime/meetsuite-test/fictional-meet-20261215-e14fc7175fcc42178936f6bfc1e125aa/index.html
+
+Observed structure includes a Results Hub, Just Posted spotlight, Latest Final top-three panel, Meet Central, heat sheets, psych sheets, session timeline, swimmer profiles, swimmer/team search, event tools, My Meet/favorites and event navigation. Treat this as an interaction and information-architecture reference for the Competition/Performance integration surfaces, not as permission to clone MeetSuite's proprietary implementation or to redefine LS1 engine ownership.
+
+The MeetSuite competition experience remains Kondo's platform and the competition data authority for the agreed integration boundary. LS1 consumes the appropriate data and links into the MeetSuite experience; it must not create a competing source of truth for the same meet operations.
+
+The supplied fictional meet is a test/demo surface. Clearly distinguish demo data from live meet data in any implementation or screenshots.
