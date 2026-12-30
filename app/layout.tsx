@@ -1,5 +1,4 @@
 ﻿import React, { Suspense } from 'react';
-import { workspaceFont as workspaceFont } from "@/app/fonts";
 import '@/app/globals.css';
 
 import { GlobalShell } from '@/components/experience/GlobalShell/GlobalShell';
@@ -42,7 +41,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body style={workspaceFont.style} className="h-screen w-screen overflow-hidden bg-[#0A0C10]">
+      <body className="min-h-screen w-full overflow-x-hidden bg-[var(--ms-page)] text-[var(--ms-text)]">
         {/* =================================================
             SECTION: HUB CONTEXT
             ================================================= */}
